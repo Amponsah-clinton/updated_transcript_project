@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Transcript Action{% endblock %}
+{% block content %}
+<style>
+  body {
+    background-color: #f8fafc;
+    font-family: 'Inter', sans-serif;
+  }
+  .card {
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    padding: 35px;
+    max-width: 800px;
+    margin: 50px auto;
+  }
+  .card h4 {
+    color: #1b3358;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  .btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 15px;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background-color: #1b3358;
+    border: none;
+  }
+  .btn-primary:hover {
+    background-color: #122240;
+  }
+  .btn-outline-danger {
+    border: 2px solid #dc3545;
+    color: #dc3545;
+  }
+  .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+  }
+  .alert {
+    border-radius: 8px;
+    padding: 15px;
+  }
+  .alert-info {
+    background-color: #eaf2ff;
+    border-left: 4px solid #1b3358;
+  }
+  .modal-content {
+    border-radius: 12px;
+  }
+</style>
+
+<div class="card">
+  <h4>Registrar Transcript Action</h4>
+
+  <div class="alert alert-info">
+    <strong>Request Code:</strong> {{ transcript_request.reference_code }} <br>
+    <strong>Student:</strong> {{ transcript_request.student.name }} <br>
+    <strong>Type:</strong> {{ transcript_request.transcript_type|title }} Transcript <br>
+    <strong>Current Status:</strong> {{ transcript_request.status|title }}
+  </div>
+
+  <div class="d-flex justify-content-center gap-3 mt-3">
+    <form method="post" class="d-inline">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="approve">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check-circle me-1"></i> Approve
+      </button>
+    </form>
+
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#disapproveModalRegistrar">
+      <i class="fas fa-times-circle me-1"></i> Disapprove
+    </button>
+  </div>
+</div>
+
+<!-- Registrar Disapprove Modal -->
+<div class="modal fade" id="disapproveModalRegistrar" tabindex="-1" aria-labelledby="disapproveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-danger text-white rounded-top-3">
+        <h5 class="modal-title fw-bold">Disapprove Transcript Request</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body">
+          <input type="hidden" name="action" value="reject">
+          <div class="mb-3">
+            <label for="comments" class="form-label">Reason for Disapproval (optional)</label>
+            <textarea id="comments" name="comments" class="form-control" rows="4" placeholder="Enter a reason if any..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="attachment" class="form-label">Attach Supporting File (optional)</label>
+            <input type="file" id="attachment" name="attachment" class="form-control">
+            <small class="text-muted">Attach any relevant file if needed.</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Disapproval</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

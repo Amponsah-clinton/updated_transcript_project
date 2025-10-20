@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Transcript Verification{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header {% if valid %}bg-success{% else %}bg-danger{% endif %} text-white">
+          <h5 class="mb-0">Transcript Verification</h5>
+        </div>
+        <div class="card-body">
+          {% if valid %}
+          <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+          </div>
+          <table class="table">
+            <tr><th>Student</th><td>{{ transcript_request.student.name }}</td></tr>
+            <tr><th>Index Number</th><td>{{ transcript_request.student.index_number }}</td></tr>
+            <tr><th>Program</th><td>{{ transcript_request.student.program.name }}</td></tr>
+            <tr><th>Department</th><td>{{ transcript_request.student.department.department }}</td></tr>
+            <tr><th>Reference Code</th><td><code>{{ transcript_request.reference_code }}</code></td></tr>
+            <tr><th>Transcript Type</th><td>{{ transcript_request.get_transcript_type_display }}</td></tr>
+            <tr><th>Status</th><td><span class="badge bg-success">Approved</span></td></tr>
+          </table>
+          {% else %}
+          <div class="alert alert-danger">
+            <i class="fas fa-times-circle"></i> {{ message }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

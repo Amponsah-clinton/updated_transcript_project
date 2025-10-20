@@ -1,0 +1,1046 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+  .dashboard-container {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    padding-top: 1rem;
+  }
+  
+  .dashboard-header {
+    margin-bottom: 2rem;
+  }
+  
+  .dashboard-card {
+    margin-bottom: 1.5rem;
+  }
+  
+  .table-responsive {
+    border-radius: 0.5rem;
+  }
+  
+  @media (max-width: 768px) {
+    .dashboard-container {
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .dashboard-header h2 {
+      font-size: 1.5rem;
+    }
+    
+    .table-responsive {
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+    }
+    
+    .table-responsive table {
+      margin-bottom: 0;
+    }
+    
+    .table th,
+    .table td {
+      padding: 0.5rem 0.75rem;
+      vertical-align: middle;
+    }
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .badge {
+      font-size: 0.7rem;
+    }
+    
+    .card-header {
+      padding: 0.75rem 1rem;
+    }
+    
+    .card-header h5,
+    .card-header span {
+      font-size: 1rem;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .table-responsive {
+      font-size: 0.8rem;
+    }
+    
+    .table th,
+    .table td {
+      padding: 0.4rem 0.5rem;
+    }
+    
+    .btn-sm {
+      padding: 0.2rem 0.4rem;
+      font-size: 0.7rem;
+    }
+    
+    .badge {
+      font-size: 0.65rem;
+      padding: 0.25rem 0.4rem;
+    }
+    
+    .card-header {
+      padding: 0.6rem 0.8rem;
+    }
+    
+    .dashboard-header h2 {
+      font-size: 1.3rem;
+    }
+  }
+  .card-elevated {
+    box-shadow: 0 6px 18px rgba(16,24,40,0.08);
+    border: 0;
+  }
+  .card-header-compact {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .scroll-table {
+    max-height: 420px;
+    overflow: auto;
+  }
+  .table-sm th, .table-sm td { padding: .45rem .6rem; }
+  .badge-status { font-weight:600; padding:.45rem .6rem; }
+  .btn-verify { min-width:86px; }
+  @media (min-width: 992px) {
+    .dashboard-container { max-width:1200px; }
+  }
+</style>
+
+<div class="container dashboard-container">
+  <div class="dashboard-header">
+    <h2 class="mb-3">Welcome, {{ request.user.first_name|default:"Staff" }}!</h2>
+    <div class="card shadow-sm border-0 rounded-4 p-3">
+      <p class="mb-0">This is your staff dashboard.</p>
+      <small class="text-muted">Role: {{ staff_role|default:"Staff"|title }}</small>
+    </div>
+  </div>
+
+  <div class="row">
+    {% if staff_role == 'accounts_office' %}
+    <div class="col-12">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <div class="card card-elevated rounded-3 h-100">
+            <div class="card-header card-header-compact bg-secondary text-white">
+              <i class="fas fa-clock"></i>
+              <span>Accounts Office - Pending Requests</span>
+            </div>
+            <div class="card-body p-0">
+              {% if accounts_pending %}
+                <div class="scroll-table">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Student</th>
+                        <th class="d-none d-md-table-cell">Program</th>
+                        <th class="d-none d-md-table-cell">Ref</th>
+                        <th>Index</th>
+                        <th>Type</th>
+                        <th class="d-none d-md-table-cell">Requested</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for req in accounts_pending %}
+                      <tr>
+                        <td class="small">
+                          <div class="fw-semibold">{{ req.student.name }}</div>
+                          <small class="text-muted d-md-none">{{ req.student.index_number }}</small>
+                        </td>
+                        <td class="d-none d-md-table-cell small text-muted">{{ req.student.program.name }}</td>
+                        <td class="d-none d-md-table-cell small text-muted"><code class="text-muted">{{ req.reference_code }}</code></td>
+                        <td class="small text-muted">{{ req.student.index_number }}</td>
+                        <td>
+                          <span class="badge badge-status {% if req.transcript_type == 'official' %}bg-primary{% else %}bg-secondary{% endif %}">{{ req.get_transcript_type_display }}</span>
+                        </td>
+                        <td class="d-none d-md-table-cell small text-muted">{{ req.date_requested|date:"M d, Y H:i" }}</td>
+                        <td class="text-end">
+                          <a href="{% url 'update_payment' req.id %}" class="btn btn-sm btn-success btn-verify">
+                            <i class="fas fa-check me-1"></i>Verify
+                          </a>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <div class="p-4 text-center text-muted">
+                  <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                  <h5 class="mb-2">All Caught Up!</h5>
+                  <p class="mb-0">No pending payment verifications.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="card card-elevated rounded-3 h-100">
+            <div class="card-header card-header-compact bg-light text-dark">
+              <i class="fas fa-history"></i>
+              <span>Processed Requests</span>
+            </div>
+            <div class="card-body p-0">
+              {% if accounts_processed %}
+                <div class="p-3 d-none d-md-block">
+                  <input id="accountsProcessedSearch" class="form-control" placeholder="Search processed (name, index, reference)..." />
+                </div>
+                <div class="scroll-table">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Student</th>
+                        <th>Ref</th>
+                        <th class="d-none d-md-table-cell">Date</th>
+                        <th class="text-center">Status</th>
+                        <th>Action Taken</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="accountsProcessedBody">
+                      {% for req in accounts_processed %}
+                      <tr class="processed-row small text-muted">
+                        <td class="search-text fw-semibold text-dark">{{ req.student.name }} <div class="d-md-none small text-muted">{{ req.student.index_number }}</div></td>
+                        <td><code class="text-muted search-text">{{ req.reference_code }}</code></td>
+                        <td class="d-none d-md-table-cell small text-muted">{{ req.date_requested|date:"M d, Y H:i" }}</td>
+                        <td class="text-center">
+                          {% if req.fee_clearance and req.fee_clearance.cleared and not req.fee_clearance.owes %}
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Cleared</span>
+                          {% elif req.fee_clearance and req.fee_clearance.owes %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-triangle me-1"></i>Owes{% if req.fee_clearance.amount_owed %} (GHS {{ req.fee_clearance.amount_owed }}){% endif %}</span>
+                          {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-eye me-1"></i>Reviewed</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% with latest=req.statuses.first %}
+                            {% if latest %}
+                              <div class="small fw-semibold">{{ latest.get_stage_display }}</div>
+                              {% if latest.remarks %}<div class="small text-muted">{{ latest.remarks }}</div>{% endif %}
+                            {% else %}
+                              <div class="small text-muted">No action recorded</div>
+                            {% endif %}
+                          {% endwith %}
+                        </td>
+                        <td class="text-end">
+                          <a href="{% url 'request_detail' req.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <script>
+                  const apsInput = document.getElementById('accountsProcessedSearch');
+                  const apsRows = document.querySelectorAll('#accountsProcessedBody .processed-row');
+                  if(apsInput){
+                    apsInput.addEventListener('input', function(){
+                      const q = this.value.toLowerCase();
+                      apsRows.forEach(r => {
+                        const text = Array.from(r.querySelectorAll('.search-text')).map(e => e.innerText.toLowerCase()).join(' ');
+                        r.style.display = text.includes(q) ? '' : 'none';
+                      });
+                    });
+                  }
+                </script>
+              {% else %}
+                <div class="p-4 text-center text-muted">
+                  <i class="fas fa-folder-open fa-3x mb-3 text-secondary"></i>
+                  <h5 class="mb-2">No Processed Items</h5>
+                  <p class="mb-0">No reviewed items yet.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Sections for Accounts Office -->
+      <div class="row g-3 mt-3">
+        <!-- All Requests List -->
+        <div class="col-12">
+          <div class="card card-elevated rounded-3">
+            <div class="card-body p-0">
+          
+         
+              <script>
+                const arsInput = document.getElementById('allRequestsSearch');
+                const arsRows = document.querySelectorAll('#allRequestsBody .all-request-row');
+                if(arsInput){
+                  arsInput.addEventListener('input', function(){
+                    const q = this.value.toLowerCase();
+                    arsRows.forEach(r => {
+                      const text = Array.from(r.querySelectorAll('.search-text')).map(e => e.innerText.toLowerCase()).join(' ');
+                      r.style.display = text.includes(q) ? '' : 'none';
+                    });
+                  });
+                }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transcripts Received for Records -->
+        <div class="col-12">
+          <div class="card card-elevated rounded-3">
+            <div class="card-header card-header-compact bg-success text-white">
+              <i class="fas fa-file-download"></i>
+              <span>Transcripts Forwarded to Exams Office</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="p-3">
+                <p class="mb-0 small text-muted">
+                  <i class="fas fa-info-circle me-1"></i>
+                  This section shows all transcript requests that have been verified and forwarded to the exams office. 
+                  These are kept for your records and to track the processing status.
+                </p>
+              </div>
+              <div class="scroll-table">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Student</th>
+                      <th class="d-none d-md-table-cell">Index</th>
+                      <th>Reference</th>
+                      <th>Type</th>
+                      <th class="d-none d-md-table-cell">Generated</th>
+                      <th>Status</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for req in accounts_forwarded %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ req.student.name }}</div>
+                        <small class="text-muted d-md-none">{{ req.student.index_number }}</small>
+                      </td>
+                      <td class="d-none d-md-table-cell">{{ req.student.index_number }}</td>
+                      <td><code class="text-muted">{{ req.reference_code }}</code></td>
+                      <td>
+                        <span class="badge {% if req.transcript_type == 'official' %}bg-primary{% else %}bg-info{% endif %}">{{ req.get_transcript_type_display }}</span>
+                      </td>
+                      <td class="d-none d-md-table-cell small text-muted">
+                        {% with latest=req.statuses.last %}
+                          {% if latest %}
+                            {{ latest.updated_on|date:"M d, Y H:i" }}
+                          {% else %}
+                            {{ req.date_requested|date:"M d, Y H:i" }}
+                          {% endif %}
+                        {% endwith %}
+                      </td>
+                      <td>
+                        {% with latest=req.statuses.last %}
+                          {% if latest.stage == 'exams_office' %}
+                            <span class="badge bg-primary"><i class="fas fa-forward me-1"></i>Forwarded to Exams</span>
+                          {% elif latest.stage == 'registrar' %}
+                            <span class="badge bg-secondary"><i class="fas fa-forward me-1"></i>At Registrar</span>
+                          {% elif latest.stage == 'approved' %}
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Completed</span>
+                          {% else %}
+                            <span class="badge bg-info"><i class="fas fa-clock me-1"></i>Processing</span>
+                          {% endif %}
+                        {% endwith %}
+                      </td>
+                      <td class="text-end">
+                        <div class="btn-group" role="group">
+                          <a href="{% url 'request_detail' req.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                          </a>
+                        
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not accounts_forwarded %}
+                    <tr>
+                      <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-file-alt fa-3x mb-3 text-secondary"></i>
+                        <h5 class="mb-2">No Transcripts Forwarded Yet</h5>
+                        <p class="mb-0">Transcripts will appear here once they are verified and forwarded to the exams office.</p>
+                      </td>
+                    </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   {% elif staff_role == 'exams_office' %}
+   <style>
+.exams-header {
+  background: linear-gradient(90deg, #0d47a1 0%, #1976d2 50%, #0d47a1 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.card {
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+
+.official-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 700px;
+}
+
+.official-table th {
+  background-color: #e3f2fd;
+  color: #0d47a1;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 15px;
+  border-bottom: 2px solid #90caf9;
+}
+
+.official-table td {
+  font-size: 14px;
+  color: #212121;
+  padding: 10px 15px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.btn-generate, 
+.btn-outline-primary, 
+.btn-outline-secondary {
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-generate {
+  border: 2px solid #0d47a1;
+  color: #0d47a1;
+  background: transparent;
+  padding: 6px 12px;
+}
+
+.btn-generate:hover {
+  background: #0d47a1;
+  color: #fff;
+}
+
+.btn-outline-primary {
+  border-color: #1976d2;
+  color: #1976d2;
+}
+
+.btn-outline-primary:hover {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.btn-outline-secondary {
+  border-color: #90a4ae;
+  color: #607d8b;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #607d8b;
+  color: #fff;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.badge.bg-success {
+  background-color: #43a047 !important;
+  color: #fff;
+}
+
+.badge.bg-info {
+  background-color: #29b6f6 !important;
+  color: #212121;
+}
+
+.badge.bg-secondary {
+  background-color: #b0bec5 !important;
+  color: #fff;
+}
+
+.search-input {
+  border-radius: 8px;
+  border: 1px solid #b0bec5;
+  font-size: 14px;
+  padding: 10px;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 12px;
+}
+
+/* --- SCROLL TABLE --- */
+.scroll-table {
+  overflow-x: auto;
+}
+
+/* --- EMPTY QUEUE MESSAGE --- */
+.text-center i {
+  color: #1976d2;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+  .official-table th, .official-table td {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .btn-generate {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .search-input {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+</style>
+
+<div class="col-12">
+  <div class="row g-4">
+    <!-- Exams Queue -->
+    <div class="col-12">
+      <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header text-white d-flex align-items-center exams-header">
+          <i class="fas fa-graduation-cap me-2"></i>
+          <h6 class="mb-0 fw-bold">Exams Office Queue</h6>
+        </div>
+        <div class="card-body p-0">
+          {% if exams_queue %}
+            <div class="scroll-table">
+              <table class="table table-hover table-borderless align-middle mb-0 official-table">
+                <thead class="table-light">
+                  <tr>
+                    <th>Student</th>
+                    <th>Reference</th>
+                    <th>Type</th>
+                    <th>Requested</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in exams_queue %}
+                  <tr>
+                    <td>
+                      <strong>{{ req.student.name }}</strong><br>
+                      <small class="text-muted">{{ req.student.index_number }}</small>
+                    </td>
+                    <td><code class="text-primary small">{{ req.reference_code }}</code></td>
+                    <td class="text-muted">{{ req.get_transcript_type_display }}</td>
+                    <td class="text-muted">{{ req.date_requested|date:"M d, Y H:i" }}</td>
+                    <td class="text-end">
+                      <a href="{% url 'generate_transcript' req.id %}" class="btn btn-generate">
+                        <i class="fas fa-file-export me-1"></i>Generate
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="fas fa-clipboard-list fa-3x mb-3 text-primary"></i>
+              <h5 class="fw-semibold mb-2">Queue is Empty</h5>
+              <p class="mb-0">No items awaiting transcript generation.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Processed Requests -->
+    <div class="col-12">
+      <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header text-dark bg-light d-flex align-items-center">
+          <i class="fas fa-history me-2"></i>
+          <h6 class="mb-0 fw-bold">Processed Requests</h6>
+        </div>
+        <div class="card-body p-0">
+          {% if exams_processed %}
+            <div class="p-3">
+              <input id="examsProcessedSearch" class="form-control search-input" placeholder="Search processed (name, index, reference)..." />
+            </div>
+            <div class="scroll-table">
+              <table class="table table-hover table-borderless align-middle mb-0 official-table">
+                <thead class="table-light">
+                  <tr>
+                    <th>Student</th>
+                    <th>Ref</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th class="text-center">Status</th>
+                    <th>Action / Time</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="examsProcessedBody">
+                  {% for req in exams_processed %}
+                  <tr class="processed-row">
+                    <td><strong>{{ req.student.name }}</strong><br><small class="text-muted">{{ req.student.index_number }}</small></td>
+                    <td><code class="text-muted">{{ req.reference_code }}</code></td>
+                    <td class="text-muted">{{ req.get_transcript_type_display }}</td>
+                    <td class="text-muted">{{ req.date_requested|date:"M d, Y H:i" }}</td>
+                    <td class="text-center">
+                      {% with latest=req.statuses.first %}
+                        {% if latest %}
+                          {% if latest.stage == 'exams_office' %}
+                            <span class="badge bg-success">Generated</span>
+                          {% elif latest.stage == 'registrar' %}
+                            <span class="badge bg-info text-dark">Forwarded</span>
+                          {% else %}
+                            <span class="badge bg-secondary">{{ latest.get_stage_display }}</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="badge bg-secondary">Processed</span>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                    <td>
+                      {% with latest=req.statuses.first %}
+                        {% if latest %}
+                          <div class="fw-semibold">{{ latest.get_stage_display }}</div>
+                          <small class="text-muted">{{ latest.updated_on|date:"M d, Y H:i" }}</small>
+                        {% else %}
+                          <small class="text-muted">No action recorded</small>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                    <td class="text-end">
+                      {% if req.transcript and not req.transcript.registrar_signature %}
+                        <a class="btn btn-sm btn-outline-secondary me-1" href="{% url 'generate_transcript_preview' req.id %}" target="_blank" title="View transcript">
+                          <i class="fas fa-eye"></i>
+                        </a>
+                      {% endif %}
+                      <a href="{% url 'request_detail' req.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <script>
+              const epsInput = document.getElementById('examsProcessedSearch');
+              const epsRows = document.querySelectorAll('#examsProcessedBody .processed-row');
+              if(epsInput){
+                epsInput.addEventListener('input', function(){
+                  const q = this.value.toLowerCase();
+                  epsRows.forEach(r => {
+                    const text = r.innerText.toLowerCase();
+                    r.style.display = text.includes(q) ? '' : 'none';
+                  });
+                });
+              }
+            </script>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="fas fa-folder-open fa-3x mb-3 text-secondary"></i>
+              <h5 class="fw-semibold mb-2">No Processed Items</h5>
+              <p class="mb-0">No processed requests yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- HEADER GRADIENT --- */
+  .exams-header {
+    background: linear-gradient(90deg, #003366 0%, #0055b3 50%, #003366 100%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* --- TABLE STYLING --- */
+  .official-table th {
+    color: #002855;
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 2px solid #dee2e6;
+  }
+
+  .official-table td {
+    font-size: 14px;
+    vertical-align: middle;
+    color: #333;
+  }
+
+  /* --- BUTTON --- */
+  .btn-generate {
+    background: transparent;
+    border: 2px solid #002855;
+    color: #002855;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-generate:hover {
+    background: #002855;
+    color: #fff;
+  }
+
+  /* --- SEARCH --- */
+  .search-input {
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  /* --- SCROLL WRAPPER --- */
+  .scroll-table {
+    overflow-x: auto;
+  }
+
+  /* --- RESPONSIVENESS --- */
+  @media (max-width: 768px) {
+    .official-table th, .official-table td {
+      font-size: 13px;
+    }
+    .btn-generate {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+  }
+</style>
+
+    {% elif staff_role == 'registrar' %}
+    <div class="col-12">
+      <div class="card shadow-sm border-0 rounded-4 dashboard-card">
+        <div class="card-header text-white d-flex align-items-center"
+        style="background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);">
+     <i class="fas fa-user-tie me-2"></i>
+     <span>Registrar Queue (Per-request)</span>
+   </div>
+      
+        <div class="card-body p-0">
+          {% if registrar_pending %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="border-0">Student</th>
+                    <th class="border-0">Index</th>
+                    <th class="border-0 d-none d-md-table-cell">Reference</th>
+                    <th class="border-0 d-none d-lg-table-cell">Requested</th>
+                    <th class="border-0 text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in registrar_pending %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ req.student.name }}</div>
+                      <small class="text-muted d-md-none">{{ req.student.index_number }}</small>
+                    </td>
+                    <td class="align-middle"><small class="text-muted">{{ req.student.index_number }}</small></td>
+                    <td class="d-none d-md-table-cell"><code class="text-muted">{{ req.reference_code }}</code></td>
+                    <td class="d-none d-lg-table-cell"><small class="text-muted">{{ req.date_requested|date:"M d, Y H:i" }}</small></td>
+                    <td class="text-end">
+                      <a href="{% url 'registrar_action' req.id %}" class="btn btn-sm btn-outline-primary">Take Action</a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="fas fa-inbox fa-3x mb-3 text-info"></i>
+              <h5 class="mb-2">No Pending Items</h5>
+              <p class="mb-0">No individual transcript requests awaiting Registrar action.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    
+    {% if staff_role == 'registrar' %}
+    <div class="col-12 mt-3">
+      <div class="card shadow-sm border-0 rounded-4 dashboard-card">
+        <div class="card-header bg-secondary text-white d-flex align-items-center justify-content-between">
+          <div><i class="fas fa-search me-2"></i>Search Generated Transcripts</div>
+          <span class="badge bg-light text-dark">Registrar Panel</span>
+        </div>
+    
+        <div class="card-body">
+          <!-- Search Bar -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <input id="transcriptSearch" class="form-control" placeholder="Search by student name, index or reference..." />
+            </div>
+          </div>
+    
+          <div class="row g-3">
+            <!-- Unofficial Transcripts -->
+            <div class="col-12 col-lg-6">
+              <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>Unofficial Transcripts</strong>
+                    <div class="small">Generated by Exams Office</div>
+                  </div>
+                  <div>
+                    <small style="color: white !important; font-weight: 600;" class="text-muted">{{ unofficial_transcripts|length }} total</small>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-sm mb-0 transcript-table">
+                      <thead class="table-primary">
+                        <tr>
+                          <th class="fw-semibold">Student</th>
+                          <th class="fw-semibold d-none d-md-table-cell">Index</th>
+                          <th class="fw-semibold">Reference</th>
+                          <th class="fw-semibold d-none d-md-table-cell">Date</th>
+                          <th class="fw-semibold text-end">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for t in unofficial_transcripts %}
+                        <tr>
+                          <td>{% if t.transcript_request %}{{ t.transcript_request.student.name }}{% else %}{{ t.student.name }}{% endif %}</td>
+                          <td class="d-none d-md-table-cell">{% if t.transcript_request %}{{ t.transcript_request.student.index_number }}{% else %}{{ t.student.index_number }}{% endif %}</td>
+                          <td><code class="text-muted">{% if t.transcript_request %}{{ t.transcript_request.reference_code }}{% else %}{{ t.reference_code }}{% endif %}</code></td>
+                          <td class="d-none d-md-table-cell">{% if t.date_generated %}{{ t.date_generated|date:"M d, Y" }}{% else %}{{ t.date_requested|date:"M d, Y" }}{% endif %}</td>
+                          <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                              <a class="btn btn-sm btn-outline-primary" href="{% if t.transcript_request %}{% url 'generate_transcript_preview' t.transcript_request.id %}{% else %}{% url 'generate_transcript_preview' t.id %}{% endif %}" target="_blank">
+                                <i class="fas fa-eye me-1"></i>Preview
+                              </a>
+                              <a class="btn btn-sm btn-primary" href="{% if t.transcript_request %}{% url 'student_download_transcript' t.transcript_request.id %}{% else %}{% url 'student_download_transcript' t.id %}{% endif %}">
+                                <i class="fas fa-download me-1"></i>Download
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center py-3">No Unofficial transcripts generated yet.</td></tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+    
+            <!-- Official Transcripts -->
+            <div class="col-12 col-lg-6">
+              <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>Official Transcripts</strong>
+                    <div class="small">Generated by Registrar</div>
+                  </div>
+                  <div>
+                    <small style="color: white !important; font-weight: 600;" class="text-muted">{{ official_transcripts|length }} total</small>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-sm mb-0 transcript-table">
+                      <thead class="table-primary">
+                        <tr>
+                          <th class="fw-semibold">Student</th>
+                          <th class="fw-semibold d-none d-md-table-cell">Index</th>
+                          <th class="fw-semibold">Reference</th>
+                          <th class="fw-semibold d-none d-md-table-cell">Date</th>
+                          <th class="fw-semibold text-end">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for t in official_transcripts %}
+                        <tr>
+                          <td>{% if t.transcript_request %}{{ t.transcript_request.student.name }}{% else %}{{ t.student.name }}{% endif %}</td>
+                          <td class="d-none d-md-table-cell">{% if t.transcript_request %}{{ t.transcript_request.student.index_number }}{% else %}{{ t.student.index_number }}{% endif %}</td>
+                          <td><code class="text-muted">{% if t.transcript_request %}{{ t.transcript_request.reference_code }}{% else %}{{ t.reference_code }}{% endif %}</code></td>
+                          <td class="d-none d-md-table-cell">{% if t.date_generated %}{{ t.date_generated|date:"M d, Y" }}{% else %}{{ t.date_requested|date:"M d, Y" }}{% endif %}</td>
+                          <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                              <a class="btn btn-sm btn-outline-primary" href="{% if t.transcript_request %}{% url 'generate_transcript_preview' t.transcript_request.id %}{% else %}{% url 'generate_transcript_preview' t.id %}{% endif %}" target="_blank">
+                                <i class="fas fa-eye me-1"></i>Preview
+                              </a>
+                              <a class="btn btn-sm btn-primary" href="{% if t.transcript_request %}{% url 'student_download_transcript' t.transcript_request.id %}{% else %}{% url 'student_download_transcript' t.id %}{% endif %}">
+                                <i class="fas fa-download me-1"></i>Download
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center py-3">No Official transcripts generated yet.</td></tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            
+            <!-- Registrar Disapproved Section -->
+<div class="col-12 mt-4">
+  <div class="card shadow-sm border-0 rounded-4 dashboard-card">
+    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+      <div>
+        <strong>Disapproved Transcript Requests</strong>
+        <div class="small">Registrar can review and approve these later.</div>
+      </div>
+      <span class="badge bg-light text-dark">{{ registrar_disapproved|length }} total</span>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 transcript-table">
+          <thead class="table-danger">
+            <tr>
+              <th>Student</th>
+              <th class="d-none d-md-table-cell">Index</th>
+              <th>Reference</th>
+              <th class="d-none d-md-table-cell">Date</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in registrar_disapproved %}
+            <tr>
+              <td>{{ req.student.name }}</td>
+              <td class="d-none d-md-table-cell">{{ req.student.index_number }}</td>
+              <td><code class="text-muted">{{ req.reference_code }}</code></td>
+              <td class="d-none d-md-table-cell">{{ req.date_requested|date:"M d, Y" }}</td>
+              <td class="text-end">
+                <div class="d-flex justify-content-end gap-1">
+                  <a href="{% url 'registrar_action' req.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye me-1"></i>Review
+                  </a>
+                  <a href="{% url 'registrar_reapprove' req.id %}" class="btn btn-sm btn-success">
+                    <i class="fas fa-check me-1"></i>Re-Approve
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No disapproved transcript requests.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ✅ JS Search Filter -->
+    <script>
+    document.getElementById("transcriptSearch").addEventListener("keyup", function () {
+      const searchValue = this.value.toLowerCase();
+      document.querySelectorAll(".transcript-table tbody tr").forEach((row) => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(searchValue) ? "" : "none";
+      });
+    });
+    </script>
+    
+    
+
+<style>
+/* Table hover enhancement */
+.table-hover tbody tr:hover {
+  background-color: #f1f5ff;
+  transition: background 0.2s ease;
+}
+
+/* Search input */
+#transcriptSearch {
+  border-radius: 2rem;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  transition: box-shadow 0.3s ease;
+}
+#transcriptSearch:focus {
+  border-color: #004085;
+  box-shadow: 0 0 0 0.2rem rgba(0, 64, 133, 0.15);
+}
+
+/* Card header badges */
+.card-header .badge {
+  font-size: 0.8rem;
+}
+
+/* Buttons */
+.btn-outline-primary:hover {
+  background-color: #004085;
+  color: #fff;
+}
+.btn-primary {
+  background: linear-gradient(90deg, #0069d9, #004085);
+  border: none;
+}
+.btn-primary:hover {
+  background: linear-gradient(90deg, #004085, #003060);
+}
+</style>
+
+{% endif %}
+
+  <!-- Additional Actions Section removed per request -->
+</div>
+
+{% endblock %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const input = document.getElementById('transcriptSearch');
+  if(!input) return;
+  const registrarTable = document.getElementById('registrarTable');
+  const examsTable = document.getElementById('examsTable');
+  function filterTable(table, q){
+    if(!table) return;
+    Array.from(table.querySelectorAll('tbody tr')).forEach(tr => {
+      const text = tr.innerText.toLowerCase();
+      tr.style.display = text.includes(q) ? '' : 'none';
+    });
+  }
+  input.addEventListener('input', function(){
+    const q = this.value.trim().toLowerCase();
+    filterTable(registrarTable, q);
+    filterTable(examsTable, q);
+  });
+});
+</script>
